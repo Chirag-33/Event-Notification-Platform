@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.database.session import get_db
 from app.models.event import EventDB
 from app.schemas.Event import EventCreate, EventResponse, EventUpdate
-
+from app.events.dispatchers import dispatcher
 router = APIRouter(prefix='/Event', tags=['Event'])
 
 @router.post('/create_event', response_model=EventResponse, status_code=status.HTTP_201_CREATED)
@@ -17,6 +17,8 @@ def create_Event(event:EventCreate, db:Session = Depends(get_db)):
     db.add(event_db)
     db.commit()
     db.refresh(event_db)
+    dispatcher.dispatch(event_db)
+
     return event_db
 
 @router.get("/", response_model=list[EventResponse])
